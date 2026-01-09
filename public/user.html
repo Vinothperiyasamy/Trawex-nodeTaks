@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>User Management</title>
+</head>
+<body>
+
+<h2>User List</h2>
+
+<!-- ADD NEW BUTTON → goes to form -->
+<button onclick="location.href='user-form.html'">Add New User</button>
+
+<table border="1" cellpadding="5" id="userTable">
+  <thead>
+    <tr>
+      <th>ID</th><th>Name</th><th>Email</th><th>Phone</th><th>Age</th><th>Action</th>
+    </tr>
+  </thead>
+  <tbody></tbody>
+</table>
+
+<script>
+const API = "/api/users";
+
+function loadUsers(){
+  fetch(API).then(r=>r.json()).then(data=>{
+    const tbody = document.querySelector("#userTable tbody");
+    tbody.innerHTML="";
+    data.forEach(u=>{
+      tbody.innerHTML += `
+        <tr>
+          <td>${u.id}</td>
+          <td>${u.name}</td>
+          <td>${u.email}</td>
+          <td>${u.phone}</td>
+          <td>${u.age}</td>
+          <td>
+            <button onclick="editUser(${u.id})">Edit</button>
+            <button onclick="deleteUser(${u.id})">Delete</button>
+          </td>
+        </tr>
+      `;
+    });
+  });
+}
+
+function editUser(id){
+  location.href = `user-form.html?id=${id}`;
+}
+
+async function deleteUser(id){
+  if(!confirm("Delete user?")) return;
+  await fetch(`${API}/${id}`,{method:"DELETE"});
+  loadUsers();
+}
+
+loadUsers();
+</script>
+
+</body>
+</html>
